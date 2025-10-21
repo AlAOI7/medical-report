@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام تقرير الإجازة المرضية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c5aa0;
+            --primary-light: #3498db;
+            --secondary: #2ecc71;
+            --dark: #2c3e50;
+            --light: #f5f7fa;
+            --gray: #e1e8ed;
+            --text: #333;
+            --white: #ffffff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .form-header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* Form Container */
+        .form-container {
+            background-color: var(--white);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -12px 20px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 300px;
+            padding: 0 12px;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 15px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px 15px;
+            border: 2px solid var(--gray);
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background-color: #f9fbfd;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            background-color: var(--white);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #a0aec0;
+        }
+
+        /* Buttons */
+        .form-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 180px;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, var(--secondary) 0%, #27ae60 100%);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn i {
+            margin-left: 8px;
+        }
+
+        /* Report Container - A4 Size */
+        .sick-leave-report {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 20px auto;
+            padding: 20mm;
+            background-color: white;
+            box-sizing: border-box;
+            direction: ltr;
+            display: none;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        /* Header Styling */
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+
+        .logo-seha, .kingdom-logo {
+            text-align: center;
+            line-height: 1.2;
+            direction: rtl;
+        }
+
+        .logo-seha { 
+            order: 1; 
+            width: 30%;
+        }
+        .kingdom-logo { 
+            order: 3; 
+            width: 30%;
+        }
+        .empty-space { 
+            order: 2; 
+            width: 40%;
+        }
+
+        .logo-img, .kingdom-img {
+            width: 80px;
+            height: auto;
+            background-color: #eee;
+            min-height: 60px;
+            margin-bottom: 5px;
+        }
+
+        .logo-seha p:first-of-type {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #3498db;
+            direction: rtl;
+        }
+        .logo-seha p:last-of-type {
+            font-size: 0.8em;
+            color: #555;
+            direction: ltr;
+        }
+        .kingdom-logo p {
+            margin: 0;
+            font-size: 0.8em;
+            color: #555;
+            direction: rtl;
+        }
+        .kingdom-logo p:last-of-type {
+            direction: ltr;
+        }
+
+        /* Title Styling */
+        .report-title {
+            text-align: center;
+            margin: 25px 0 20px 0;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.5;
+            direction: rtl;
+        }
+
+        .english-title {
+            display: block;
+            font-size: 0.6em;
+            font-weight: normal;
+            color: #555;
+            direction: ltr;
+        }
+
+        /* Main Table Styling */
+        .main-info-table {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            direction: ltr;
+            margin-top: 25px;
+        }
+
+        .table-row { 
+            display: contents; 
+        } 
+
+        .cell {
+            padding: 10px 8px;
+            border-bottom: 1px solid #ccc;
+            border-right: 1px solid #ccc;
+            text-align: center;
+            font-size: 0.85em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            direction: ltr;
+        }
+        
+        .cell:nth-child(4n) { 
+            border-right: none; 
+        }
+
+        .label {
+            background-color: #f2f6f2;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .cell:nth-child(3), .cell:nth-child(4) {
+            direction: rtl; 
+        }
+
+        .cell:nth-child(2), .cell:nth-child(3) {
+            direction: ltr; 
+        }
+
+        /* Special merged cells */
+        .merged-cell {
+            grid-column: span 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 5px;
+        }
+
+        .merged-cell .value-ar {
+            direction: rtl;
+            font-size: 0.85em;
+            color: #555;
+            margin-top: 3px;
+        }
+
+        .merged-cell .value-en {
+            direction: ltr;
+        }
+
+        /* Styling for the first row (Leave ID) */
+        .header-row .label {
+            background-color: #2c3e50;
+            color: white;
+            font-weight: bold;
+            border-top: 1px solid #ccc;
+        }
+        
+        .header-row .value {
+            background-color: white;
+            color: #333;
+            font-weight: normal;
+            border-top: 1px solid #ccc;
+        }
+        
+        /* Second row (Leave Duration) */
+        .main-info-table .table-row:nth-child(2) .cell {
+            background-color: #2c3e50;
+            color: white;
+            font-weight: bold;
+            border-top: 1px solid #ccc;
+        }
+        .main-info-table .table-row:nth-child(2) .cell:nth-child(2),
+        .main-info-table .table-row:nth-child(2) .cell:nth-child(3) {
+            font-weight: normal;
+        }
+
+        .empty-value {
+            background-color: white; 
+        }
+
+        /* Footer Section */
+        .report-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 35px;
+            padding-top: 15px;
+            direction: ltr;
+        }
+
+        .verification-qr {
+            text-align: center;
+            width: 40%;
+            order: 2;
+        }
+
+        .qr-code {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 10px;
+            border: 1px solid #000;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.7em;
+            color: #888;
+        }
+
+        .verification-text, .verification-text-en {
+            font-size: 0.7em;
+            line-height: 1.4;
+            color: #555;
+            margin: 0;
+            direction: rtl;
+        }
+
+        .verification-text-en { 
+            direction: ltr; 
+        }
+        
+        .verification-link {
+            font-size: 0.7em;
+            color: #3498db;
+            text-decoration: none;
+            margin-top: 5px;
+            display: block;
+            direction: ltr;
+        }
+
+        .hospital-info {
+            text-align: center;
+            width: 40%;
+            order: 3;
+        }
+
+        .moh-logo {
+            width: 120px;
+            height: auto;
+            margin-bottom: 5px;
+            background-color: #eee;
+            min-height: 50px;
+        }
+
+        .hospital-name-ar { 
+            direction: rtl; 
+            font-size: 0.9em;
+            margin-bottom: 3px;
+        }
+        .hospital-name-en { 
+            direction: ltr; 
+            font-size: 0.8em;
+        }
+
+        .issue-date-footer {
+            text-align: left;
+            width: 20%;
+            font-size: 0.7em;
+            color: #555;
+            line-height: 1.4;
+            direction: ltr;
+            order: 1;
+        }
+
+        .bottom-logo {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 5px;
+            direction: ltr;
+        }
+
+        .bottom-logo-img {
+            width: 200px;
+            height: auto;
+            background-color: #eee;
+            min-height: 30px;
+        }
+
+        /* Print-specific styles */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+            
+            body { 
+                background-color: white; 
+                padding: 0;
+                margin: 0;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+            
+            .form-container, .form-buttons, .form-header { 
+                display: none !important; 
+            }
+            
+            .sick-leave-report { 
+                box-shadow: none; 
+                border: none; 
+                display: block !important;
+                margin: 0 !important;
+                padding: 20mm !important;
+                width: 100% !important;
+                min-height: 100vh !important;
+                page-break-after: avoid;
+                page-break-inside: avoid;
+            }
+            
+            /* Ensure colors are printed */
+            .label {
+                background-color: #f2f6f2 !important;
+                -webkit-print-color-adjust: exact;
+            }
+            
+            .header-row .label,
+            .main-info-table .table-row:nth-child(2) .cell {
+                background-color: #2c3e50 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+            }
+            
+            .report-header {
+                border-bottom-color: #3498db !important;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-group {
+                min-width: 100%;
+            }
+            
+            .form-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+
+            .sick-leave-report {
+                width: 100%;
+                padding: 15px;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-container {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .no-print {
+            display: block;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container no-print">
+        <div class="form-header">
+            <h1><i class="fas fa-file-medical-alt"></i> نظام تقرير الإجازة المرضية</h1>
+            <p>أدخل البيانات المطلوبة لتوليد تقرير الإجازة المرضية</p>
+        </div>
+
+        <div class="form-container">
+            <form id="sickLeaveForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="leaveId"><i class="fas fa-id-card"></i> Leave ID / رمز الإجازة</label>
+                        <input type="text" id="leaveId" name="leaveId" required placeholder="أدخل رمز الإجازة">
+                    </div>
+                    <div class="form-group">
+                        <label for="nameEn"><i class="fas fa-user"></i> Name (English) / الاسم (الإنجليزية)</label>
+                        <input type="text" id="nameEn" name="nameEn" required placeholder="أدخل الاسم بالإنجليزية">
+                    </div>
+                    <div class="form-group">
+                        <label for="nameAr"><i class="fas fa-user"></i> الاسم (العربية) / Name (Arabic)</label>
+                        <input type="text" id="nameAr" name="nameAr" required placeholder="أدخل الاسم بالعربية">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nationalId"><i class="fas fa-address-card"></i> National ID/Iqama / رقم الهوية/الإقامة</label>
+                        <input type="text" id="nationalId" name="nationalId" required placeholder="أدخل رقم الهوية أو الإقامة">
+                    </div>
+                    <div class="form-group">
+                        <label for="nationalityEn"><i class="fas fa-globe"></i> Nationality (English) / الجنسية (الإنجليزية)</label>
+                        <input type="text" id="nationalityEn" name="nationalityEn" required placeholder="أدخل الجنسية بالإنجليزية">
+                    </div>
+                    <div class="form-group">
+                        <label for="nationalityAr"><i class="fas fa-globe"></i> الجنسية (العربية) / Nationality (Arabic)</label>
+                        <input type="text" id="nationalityAr" name="nationalityAr" required placeholder="أدخل الجنسية بالعربية">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employerEn"><i class="fas fa-building"></i> Employer (English) / جهة العمل (الإنجليزية)</label>
+                        <input type="text" id="employerEn" name="employerEn" required placeholder="أدخل جهة العمل بالإنجليزية">
+                    </div>
+                    <div class="form-group">
+                        <label for="employerAr"><i class="fas fa-building"></i> جهة العمل (العربية) / Employer (Arabic)</label>
+                        <input type="text" id="employerAr" name="employerAr" required placeholder="أدخل جهة العمل بالعربية">
+                    </div>
+                    <div class="form-group">
+                        <label for="practitionerEn"><i class="fas fa-user-md"></i> Practitioner Name (English) / اسم الممارس (الإنجليزية)</label>
+                        <input type="text" id="practitionerEn" name="practitionerEn" required placeholder="أدخل اسم الممارس بالإنجليزية">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="practitionerAr"><i class="fas fa-user-md"></i> اسم الممارس (العربية) / Practitioner Name (Arabic)</label>
+                        <input type="text" id="practitionerAr" name="practitionerAr" required placeholder="أدخل اسم الممارس بالعربية">
+                    </div>
+                    <div class="form-group">
+                        <label for="positionEn"><i class="fas fa-briefcase"></i> Position (English) / المسمى الوظيفي (الإنجليزية)</label>
+                        <input type="text" id="positionEn" name="positionEn" required placeholder="أدخل المسمى الوظيفي بالإنجليزية">
+                    </div>
+                    <div class="form-group">
+                        <label for="positionAr"><i class="fas fa-briefcase"></i> المسمى الوظيفي (العربية) / Position (Arabic)</label>
+                        <input type="text" id="positionAr" name="positionAr" required placeholder="أدخل المسمى الوظيفي بالعربية">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="admissionDate"><i class="fas fa-calendar-alt"></i> Admission Date (Gregorian) / تاريخ الدخول (ميلادي)</label>
+                        <input type="date" id="admissionDate" name="admissionDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="admissionDateHijri"><i class="fas fa-calendar-alt"></i> Admission Date (Hijri) / تاريخ الدخول (هجري)</label>
+                        <input type="text" id="admissionDateHijri" name="admissionDateHijri" required placeholder="أدخل التاريخ الهجري">
+                    </div>
+                    <div class="form-group">
+                        <label for="dischargeDate"><i class="fas fa-calendar-alt"></i> Discharge Date (Gregorian) / تاريخ الخروج (ميلادي)</label>
+                        <input type="date" id="dischargeDate" name="dischargeDate" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dischargeDateHijri"><i class="fas fa-calendar-alt"></i> Discharge Date (Hijri) / تاريخ الخروج (هجري)</label>
+                        <input type="text" id="dischargeDateHijri" name="dischargeDateHijri" required placeholder="أدخل التاريخ الهجري">
+                    </div>
+                    <div class="form-group">
+                        <label for="issueDate"><i class="fas fa-calendar-alt"></i> Issue Date (Gregorian) / تاريخ الإصدار (ميلادي)</label>
+                        <input type="date" id="issueDate" name="issueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="hospitalNameEn"><i class="fas fa-hospital"></i> Hospital Name (English) / اسم المستشفى (الإنجليزية)</label>
+                        <input type="text" id="hospitalNameEn" name="hospitalNameEn" required placeholder="أدخل اسم المستشفى بالإنجليزية">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="hospitalNameAr"><i class="fas fa-hospital"></i> اسم المستشفى (العربية) / Hospital Name (Arabic)</label>
+                        <input type="text" id="hospitalNameAr" name="hospitalNameAr" required placeholder="أدخل اسم المستشفى بالعربية">
+                    </div>
+                    <div class="form-group">
+                        <label for="issueTime"><i class="fas fa-clock"></i> Issue Time / وقت الإصدار</label>
+                        <input type="time" id="issueTime" name="issueTime" required>
+                    </div>
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="button" id="generateReport" class="btn btn-generate">
+                        <i class="fas fa-file-medical-alt"></i> عرض التقرير
+                    </button>
+                    <button type="button" id="printReport" class="btn btn-print" style="display: none;">
+                        <i class="fas fa-print"></i> طباعة التقرير
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="sick-leave-report" id="reportContainer">
+        <header class="report-header">
+            <div class="logo-seha">
+                <div class="logo-img"></div>
+                <p>صحة</p>
+                <p>Seha</p>
+            </div>
+            <div class="empty-space"></div>
+            <div class="kingdom-logo">
+                <div class="kingdom-img"></div>
+                <p>المملكة العربية السعودية</p>
+                <p>Kingdom of Saudi Arabia</p>
+            </div>
+        </header>
+
+        <h1 class="report-title">
+            تقرير إجازة مرضية
+            <span class="english-title">Sick Leave Report</span>
+        </h1>
+
+        <div class="main-info-table">
+            <div class="table-row header-row">
+                <div class="cell label">Leave ID</div> 
+                <div class="cell value" style="grid-column: span 2; background-color: white; color: #333; font-weight: normal; border-top: 1px solid #ccc;" id="reportLeaveId">GSL25043039372</div> 
+                <div class="cell label">رمز الإجازة</div>
+            </div>
+
+            <div class="table-row">
+                <div class="cell label">Leave Duration</div>
+                <div class="cell value" id="leaveDurationEn">(1) days 16-10-2025 to 16-10-2025</div>
+                <div class="cell value" id="leaveDurationAr">(1) يوم 1447-04-24 إلى 1447-04-24</div>
+                <div class="cell label">مدة الإجازة</div>
+            </div>
+
+            <div class="table-row">
+                <div class="cell label">Admission Date</div>
+                <div class="cell value" id="admissionDateEn">16-10-2025</div>
+                <div class="cell value" id="admissionDateAr">24-04-1447</div>
+                <div class="cell label">تاريخ الدخول</div>
+            </div>
+
+            <div class="table-row">
+                <div class="cell label">Discharge Date</div>
+                <div class="cell value" id="dischargeDateEn">16-10-2025</div>
+                <div class="cell value" id="dischargeDateAr">24-04-1447</div>
+                <div class="cell label">تاريخ الخروج</div>
+            </div>
+
+            <div class="table-row">
+                <div class="cell label">Issue Date</div>
+                <div class="cell value merged-cell" id="issueDateCell">
+                    <div class="value-en">16-10-2025</div>
+                    <div class="value-ar">24-04-1447</div>
+                </div>
+                <div class="cell label">تاريخ الإصدار</div>
+            </div>
+
+            <div class="table-row">
+                <div class="cell label">Name</div>
+                <div class="cell value" id="reportNameEn">Fares Thane Salem Al-Sharari</div>
+                <div class="cell value" id="reportNameAr">فارس ثاني سالم الشرازي</div>
+                <div class="cell label">الاسم</div>
+            </div>
+
+            <div class="table-row">
+                <div class="cell label">National ID/Iqama</div>
+                <div class="cell value merged-cell" id="nationalIdCell">
+                    <div class="value-en">1092421773</div>
+                    <div class="value-ar">١٠٩٢٤٢١٧٧٣</div>
+                </div>
+                <div class="cell label">رقم الهوية/الإقامة</div>
+            </div>
+
+            <div class="table-row">
+                <div class="cell label">Nationality</div>
+                <div class="cell value" id="reportNationalityEn">Saudi Arabia</div>
+                <div class="cell value" id="reportNationalityAr">السعودية</div>
+                <div class="cell label">الجنسية</div>
+            </div>
+
+            <div class="table-row">
+                <div class="cell label">Employer</div>
+                <div class="cell value" id="reportEmployerEn">military</div>
+                <div class="cell value" id="reportEmployerAr">عسكري</div>
+                <div class="cell label">جهة العمل</div>
+            </div>
+
+            <div class="table-row">
+                <div class="cell label">Practitioner Name</div>
+                <div class="cell value" id="reportPractitionerEn">Bahi Ahmed Mohamed Sagheer</div>
+                <div class="cell value" id="reportPractitionerAr">باهي أحمد محمد صغير</div>
+                <div class="cell label">اسم الممارس</div>
+            </div>
+
+            <div class="table-row">
+                <div class="cell label">Position</div>
+                <div class="cell value" id="reportPositionEn">General Practitioner</div>
+                <div class="cell value" id="reportPositionAr">طبيب عام</div>
+                <div class="cell label">المسمى الوظيفي</div>
+            </div>
+        </div>
+
+        <div class="report-footer">
+            <div class="issue-date-footer">
+                <p id="issueTimeFooter">07:06PM</p>
+                <p id="issueDateFooter">16.10.2025</p>
+            </div>
+            
+            <div class="verification-qr">
+                <div class="qr-code">
+                    <div style="width:100%; height:100%; display:flex; justify-content:center; align-items:center; font-size:10px;">
+                        [QR Code]
+                    </div>
+                </div>
+                <p class="verification-text">
+                    للتَحَقُّق من بيانات التقرير يُرجى التأكد من زيارة منصة صحتي الرسمي
+                </p>
+                <p class="verification-text-en">
+                    To verify the report, please visit Seha's official website
+                </p>
+                <p class="verification-link">
+                    www.seha.sa/e/empdetlev&enquiry
+                </p>
+            </div>
+
+            <div class="hospital-info">
+                <div class="moh-logo"></div>
+                <p class="hospital-name-ar" id="hospitalNameArFooter">مستشفى طرف العام</p>
+                <p class="hospital-name-en" id="hospitalNameEnFooter">Turaif General Hospital</p>
+            </div>
+        </div>
+        
+        <div class="bottom-logo">
+            <div class="bottom-logo-img"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const generateBtn = document.getElementById('generateReport');
+            const printBtn = document.getElementById('printReport');
+            const form = document.getElementById('sickLeaveForm');
+            const reportContainer = document.getElementById('reportContainer');
+            
+            generateBtn.addEventListener('click', function() {
+                // Get form values
+                const leaveId = document.getElementById('leaveId').value;
+                const nameEn = document.getElementById('nameEn').value;
+                const nameAr = document.getElementById('nameAr').value;
+                const nationalId = document.getElementById('nationalId').value;
+                const nationalityEn = document.getElementById('nationalityEn').value;
+                const nationalityAr = document.getElementById('nationalityAr').value;
+                const employerEn = document.getElementById('employerEn').value;
+                const employerAr = document.getElementById('employerAr').value;
+                const practitionerEn = document.getElementById('practitionerEn').value;
+                const practitionerAr = document.getElementById('practitionerAr').value;
+                const positionEn = document.getElementById('positionEn').value;
+                const positionAr = document.getElementById('positionAr').value;
+                const admissionDate = document.getElementById('admissionDate').value;
+                const admissionDateHijri = document.getElementById('admissionDateHijri').value;
+                const dischargeDate = document.getElementById('dischargeDate').value;
+                const dischargeDateHijri = document.getElementById('dischargeDateHijri').value;
+                const issueDate = document.getElementById('issueDate').value;
+                const hospitalNameEn = document.getElementById('hospitalNameEn').value;
+                const hospitalNameAr = document.getElementById('hospitalNameAr').value;
+                const issueTime = document.getElementById('issueTime').value;
+                
+                // التحقق من صحة النموذج
+                if (!form.checkValidity()) {
+                    alert('يرجى ملء جميع الحقول المطلوبة بشكل صحيح');
+                    return;
+                }
+                
+                // Format dates
+                const formatDate = (dateString) => {
+                    const date = new Date(dateString);
+                    return `${date.getDate().toString().padStart(2, '0')}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getFullYear()}`;
+                };
+                
+                const formatTime = (timeString) => {
+                    const [hours, minutes] = timeString.split(':');
+                    const hour = parseInt(hours);
+                    const ampm = hour >= 12 ? 'PM' : 'AM';
+                    const displayHour = hour % 12 || 12;
+                    return `${displayHour.toString().padStart(2, '0')}:${minutes}${ampm}`;
+                };
+                
+                // Calculate leave duration
+                const admission = new Date(admissionDate);
+                const discharge = new Date(dischargeDate);
+                const diffTime = Math.abs(discharge - admission);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                
+                // Update report with form values
+                document.getElementById('reportLeaveId').textContent = leaveId;
+                document.getElementById('leaveDurationEn').textContent = `(${diffDays}) days ${formatDate(admissionDate)} to ${formatDate(dischargeDate)}`;
+                document.getElementById('leaveDurationAr').textContent = `(${diffDays}) يوم ${admissionDateHijri} إلى ${dischargeDateHijri}`;
+                document.getElementById('admissionDateEn').textContent = formatDate(admissionDate);
+                document.getElementById('admissionDateAr').textContent = admissionDateHijri;
+                document.getElementById('dischargeDateEn').textContent = formatDate(dischargeDate);
+                document.getElementById('dischargeDateAr').textContent = dischargeDateHijri;
+                
+                // Update merged cells
+                document.querySelector('#issueDateCell .value-en').textContent = formatDate(issueDate);
+                document.querySelector('#issueDateCell .value-ar').textContent = admissionDateHijri; // Using admission date hijri as example
+                
+                document.querySelector('#nationalIdCell .value-en').textContent = nationalId;
+                document.querySelector('#nationalIdCell .value-ar').textContent = convertToArabicNumbers(nationalId);
+                
+                document.getElementById('reportNameEn').textContent = nameEn;
+                document.getElementById('reportNameAr').textContent = nameAr;
+                document.getElementById('reportNationalityEn').textContent = nationalityEn;
+                document.getElementById('reportNationalityAr').textContent = nationalityAr;
+                document.getElementById('reportEmployerEn').textContent = employerEn;
+                document.getElementById('reportEmployerAr').textContent = employerAr;
+                document.getElementById('reportPractitionerEn').textContent = practitionerEn;
+                document.getElementById('reportPractitionerAr').textContent = practitionerAr;
+                document.getElementById('reportPositionEn').textContent = positionEn;
+                document.getElementById('reportPositionAr').textContent = positionAr;
+                document.getElementById('issueTimeFooter').textContent = formatTime(issueTime);
+                document.getElementById('issueDateFooter').textContent = formatDate(issueDate).replace(/-/g, '.');
+                document.getElementById('hospitalNameEnFooter').textContent = hospitalNameEn;
+                document.getElementById('hospitalNameArFooter').textContent = hospitalNameAr;
+                
+                // Show report and print button
+                reportContainer.style.display = 'block';
+                printBtn.style.display = 'flex';
+                
+                // Scroll to report
+                reportContainer.scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            printBtn.addEventListener('click', function() {
+                window.print();
+            });
+            
+            // Helper function to convert numbers to Arabic numerals
+            function convertToArabicNumbers(num) {
+                const arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+                return num.toString().replace(/\d/g, digit => arabicNumbers[parseInt(digit)]);
+            }
+        });
+    </script>
+</body>
+</html>
